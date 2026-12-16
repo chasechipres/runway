@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+# Your financial data never goes in git.
+data/
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
