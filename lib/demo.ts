@@ -15,10 +15,10 @@ export type DemoData = { items: ItemRow[]; accounts: AccountRow[]; transactions:
 
 /** The demo person's monthly budgets. */
 const DEMO_BUDGETS: Budget[] = [
-  { category: "FOOD_AND_DRINK", monthly: 600 },
+  { category: "FOOD_AND_DRINK", monthly: 450 },
   { category: "TRANSPORTATION", monthly: 220 },
   { category: "GENERAL_MERCHANDISE", monthly: 250 },
-  { category: "MEDICAL", monthly: 25 },
+  { category: "ENTERTAINMENT", monthly: 25 },
 ];
 
 /** Small seeded PRNG (mulberry32) so the same day always shows the same demo data. */
@@ -71,7 +71,7 @@ const BILLS = [
 ];
 
 /**
- * Twelve months of transactions ending today, plus four accounts: checking (paychecks, rent, card payments),
+ * Thirteen months of transactions ending today (a full year plus this month so far), plus four accounts: checking (paychecks, rent, card payments),
  * savings, a credit card for everyday spending and a brokerage. Amounts use Plaid's sign (positive = money out).
  */
 export function demoData(now: Date = new Date()): DemoData {
@@ -98,16 +98,16 @@ export function demoData(now: Date = new Date()): DemoData {
   };
 
   // Paychecks every other Friday, with a raise partway through the year.
-  const start = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+  const start = new Date(now.getFullYear(), now.getMonth() - 12, 1);
   const payday = new Date(start);
   while (payday.getDay() !== 5) payday.setDate(payday.getDate() + 1);
   for (let i = 0; payday <= now; i++, payday.setDate(payday.getDate() + 14)) {
-    const amount = i < 13 ? 3184.62 : 3412.3;
+    const amount = i < 14 ? 3184.62 : 3412.3;
     add(CHECKING, iso(payday.getFullYear(), payday.getMonth(), payday.getDate()), "Brightline Labs Payroll", -amount, "INCOME", "INCOME_WAGES");
   }
 
   let cardBalance = 0;
-  for (let k = 11; k >= 0; k--) {
+  for (let k = 12; k >= 0; k--) {
     const first = new Date(now.getFullYear(), now.getMonth() - k, 1);
     const y = first.getFullYear();
     const m = first.getMonth();

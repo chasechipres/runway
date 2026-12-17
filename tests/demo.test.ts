@@ -10,12 +10,12 @@ test("demo data is the same every time for the same day", () => {
   assert.deepEqual(demoData(NOW), demoData(NOW));
 });
 
-test("demo data covers the last 12 months and nothing after today", () => {
+test("demo data covers a full year plus this month, and nothing after today", () => {
   const { transactions } = demoData(NOW);
   const dates = transactions.map((t) => t.date);
   assert.ok(dates.every((d) => d <= "2026-12-17"), "no future transactions");
-  assert.equal(dates[0].slice(0, 7), "2026-01");
-  assert.equal(new Set(dates.map((d) => d.slice(0, 7))).size, 12);
+  assert.equal(dates[0].slice(0, 7), "2025-12");
+  assert.equal(new Set(dates.map((d) => d.slice(0, 7))).size, 13);
   assert.ok(transactions.filter((t) => t.pending).every((t) => t.date > "2026-12-15"), "only the last two days are pending");
 });
 
@@ -29,7 +29,7 @@ test("demo accounts are clearly fake", () => {
 
 test("demo cash flow looks like a real year: paid, spent, invested, and transfers left out", () => {
   const months = monthlyCashFlow(demoData(NOW).transactions);
-  assert.equal(months.length, 12);
+  assert.equal(months.length, 13);
   for (const m of months.slice(1)) {
     assert.ok(m.inflow > 6000 && m.inflow < 11000, `${m.month} inflow ${m.inflow}`);
     assert.ok(m.outflow > 2500 && m.outflow < 5500, `${m.month} outflow ${m.outflow}`);

@@ -11,14 +11,18 @@ holdings and Claude insights are on the roadmap below.
 
 - **Link accounts** with Plaid Link (or load Plaid's test bank in Sandbox with one click).
 - **Sync transactions** with Plaid's `/transactions/sync`, up to 24 months back, kept up to date with a cursor.
-- **Cash flow:** money in, spent, invested and net for the last 12 months, with the latest month's top
-  spending categories. Moves between your own accounts and credit card payments don't count as spending;
-  money sent to a brokerage counts as invested, not spent; refunds come off spending.
+- **Overview at a glance:** four cards up top: this month so far, the share of income you kept (saved or
+  invested) over the last 12 full months, net worth (cash and investments minus what's owed on cards and
+  loans), and your **runway**: how many months your cash would cover your average spending.
+- **Cash flow:** a chart of money in against money spent and invested for the last 13 months, with a
+  month-by-month table under it. Moves between your own accounts and credit card payments don't count as
+  spending; money sent to a brokerage counts as invested, not spent; refunds come off spending.
 - **Budgets:** a monthly limit per spending category, with this month's spending against it and a tick showing
   where an even pace would be by today, so you see "ahead of pace" before you see "over". The form suggests a
   starting amount from your average of the last three full months. Fixed bills paid early in the month (rent, a
   gym) will read as ahead of pace, so budgets work best for everyday categories.
-- **Accounts:** each account's balance and when it last synced.
+- **Where the month went:** this month's top spending categories.
+- **Accounts:** balances grouped into cash, investments, and credit and loans, and when each login last synced.
 
 ## Try it with sample data
 
@@ -96,10 +100,11 @@ Robinhood holdings. Check once you're on Trial.
 
 ```
 app/                Next.js pages and API routes (link token, exchange, sync, sandbox seed, budgets)
-components/         Link and Sync buttons, budget bars and the budget form
+components/         Link and Sync buttons, cash flow chart, budget bars and the budget form
 lib/plaid.ts        Plaid client, Link token, transactions sync
 lib/db.ts           encrypted SQLite: items, accounts, transactions, budgets, balance snapshots
 lib/budgets.ts      budget progress and pace, suggested amounts, form checks
+lib/summary.ts      averages, savings rate, net worth, runway, chart axis
 lib/crypto.ts       AES-256-GCM sealing for access tokens
 lib/cashflow.ts     in / spent / invested / net per month, transfer detection
 lib/demo.ts         demo mode's generated sample year (RUNWAY_DEMO=1)
