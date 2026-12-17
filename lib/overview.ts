@@ -1,11 +1,12 @@
 import type { AccountRow, ItemRow } from "./db.ts";
 import type { Txn } from "./types.ts";
+import type { Budget } from "./budgets.ts";
 import { demoData, demoMode } from "./demo.ts";
 
 export type Source = "demo" | "sandbox" | "production";
 
 /** Everything the overview page shows. */
-export type Overview = { source: Source; items: ItemRow[]; accounts: AccountRow[]; transactions: Txn[] };
+export type Overview = { source: Source; items: ItemRow[]; accounts: AccountRow[]; transactions: Txn[]; budgets: Budget[] };
 
 /**
  * Loads the overview from the demo generator or from the encrypted database. Demo mode never imports the
@@ -14,10 +15,10 @@ export type Overview = { source: Source; items: ItemRow[]; accounts: AccountRow[
 export async function loadOverview(sinceDate: string, now: Date = new Date()): Promise<Overview> {
   if (demoMode()) {
     const d = demoData(now);
-    return { source: "demo", items: d.items, accounts: d.accounts, transactions: d.transactions.filter((t) => t.date >= sinceDate) };
+    return { source: "demo", items: d.items, accounts: d.accounts, transactions: d.transactions.filter((t) => t.date >= sinceDate), budgets: d.budgets };
   }
-  const { appDb, listAccounts, listItems, listTransactions } = await import("./db.ts");
+  const { appDb, listAccounts, listBudgets, listItems, listTransactions } = await import("./db.ts");
   const { plaidEnv } = await import("./plaid.ts");
   const db = appDb();
-  return { source: plaidEnv(), items: listItems(db), accounts: listAccounts(db), transactions: listTransactions(db, sinceDate) };
+  return { source: plaidEnv(), items: listItems(db), accounts: listAccounts(db), transactions: listTransactions(db, sinceDate), budgets: listBudgets(db) };
 }

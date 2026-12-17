@@ -71,3 +71,10 @@ test("demo mode is on only with RUNWAY_DEMO=1", () => {
     else process.env.RUNWAY_DEMO = saved;
   }
 });
+
+test("demo budgets show a mix of on track, ahead and over", async () => {
+  const { budgetProgress } = await import("../lib/budgets.ts");
+  const d = demoData(NOW);
+  const statuses = new Set(budgetProgress(d.budgets, d.transactions, NOW).map((b) => b.status));
+  assert.deepEqual([...statuses].sort(), ["ahead", "over", "under"]);
+});

@@ -4,8 +4,8 @@ A private, local-first money overview for one person. It links your bank, card a
 [Plaid](https://plaid.com), keeps everything in an encrypted database on your own computer, and shows where your
 money came from and went each month. Claude insights come later, run through the `claude` CLI on your machine.
 
-Status: **first version, Plaid Sandbox (test data) only.** The Cash flow screen works; budgets, recurring bills,
-net worth, holdings and Claude insights are on the roadmap below.
+Status: **first version, Plaid Sandbox (test data) only.** Cash flow and budgets work; recurring bills, net worth,
+holdings and Claude insights are on the roadmap below.
 
 ## What it does today
 
@@ -14,6 +14,10 @@ net worth, holdings and Claude insights are on the roadmap below.
 - **Cash flow:** money in, spent, invested and net for the last 12 months, with the latest month's top
   spending categories. Moves between your own accounts and credit card payments don't count as spending;
   money sent to a brokerage counts as invested, not spent; refunds come off spending.
+- **Budgets:** a monthly limit per spending category, with this month's spending against it and a tick showing
+  where an even pace would be by today, so you see "ahead of pace" before you see "over". The form suggests a
+  starting amount from your average of the last three full months. Fixed bills paid early in the month (rent, a
+  gym) will read as ahead of pace, so budgets work best for everyday categories.
 - **Accounts:** each account's balance and when it last synced.
 
 ## Try it with sample data
@@ -81,21 +85,21 @@ Robinhood holdings. Check once you're on Trial.
 
 ## Roadmap
 
-1. Budgets per category, with this month's pace.
-2. Recurring bills and subscriptions (Plaid's recurring transactions).
-3. Net worth over time from the daily balance snapshots already being saved.
-4. Investment holdings (Plaid Investments).
-5. Weekly Claude check-in through `claude -p`: plain-language insights and general investing education,
+1. Recurring bills and subscriptions (Plaid's recurring transactions).
+2. Net worth over time from the daily balance snapshots already being saved.
+3. Investment holdings (Plaid Investments).
+4. Weekly Claude check-in through `claude -p`: plain-language insights and general investing education,
    not personal advice.
-6. Local HTTPS for OAuth banks in Production.
+5. Local HTTPS for OAuth banks in Production.
 
 ## Project layout
 
 ```
-app/                Next.js pages and API routes (link token, exchange, sync, sandbox seed)
-components/         client components (Link button, Sync)
+app/                Next.js pages and API routes (link token, exchange, sync, sandbox seed, budgets)
+components/         Link and Sync buttons, budget bars and the budget form
 lib/plaid.ts        Plaid client, Link token, transactions sync
-lib/db.ts           encrypted SQLite: items, accounts, transactions, balance snapshots
+lib/db.ts           encrypted SQLite: items, accounts, transactions, budgets, balance snapshots
+lib/budgets.ts      budget progress and pace, suggested amounts, form checks
 lib/crypto.ts       AES-256-GCM sealing for access tokens
 lib/cashflow.ts     in / spent / invested / net per month, transfer detection
 lib/demo.ts         demo mode's generated sample year (RUNWAY_DEMO=1)

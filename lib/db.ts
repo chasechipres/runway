@@ -4,6 +4,7 @@ import { dirname, resolve } from "node:path";
 import { randomBytes } from "node:crypto";
 import { decrypt, deriveKey, encrypt } from "./crypto.ts";
 import type { Txn } from "./types.ts";
+import type { Budget } from "./budgets.ts";
 
 export type DB = Database.Database;
 
@@ -44,6 +45,10 @@ CREATE TABLE IF NOT EXISTS transactions (
   pending INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS transactions_date ON transactions(date);
+CREATE TABLE IF NOT EXISTS budgets (
+  category TEXT PRIMARY KEY,
+  monthly REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS balance_snapshots (
   date TEXT NOT NULL,
   account_id TEXT NOT NULL,
@@ -164,6 +169,20 @@ export function listTransactions(db: DB, sinceDate: string): Txn[] {
     )
     .all(sinceDate) as (Omit<Txn, "pending"> & { pending: number })[];
   return rows.map((r) => ({ ...r, pending: r.pending === 1 }));
+}
+
+export function listBudgets(db: DB): Budget[] {
+  return db.prepare("SELECT category, monthly FROM budgets ORDER BY category").all() as Budget[];
+}
+
+/** Sets one category's monthly budget, or removes it when `monthly` is null or 0. */
+export function setBudget(db: DB, category: string, monthly: number | null) {
+  if (!monthly) db.prepare("DELETE FROM budgets WHERE category = ?").run(category);
+  else
+    db.prepare("INSERT INTO budgets (category, monthly) VALUES (?, ?) ON CONFLICT(category) DO UPDATE SET monthly = excluded.monthly").run(
+      category,
+      monthly,
+    );
 }
 
 let shared: DB | null = null;

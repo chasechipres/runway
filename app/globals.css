@@ -37,3 +37,18 @@ ul.cats, ul.accounts { list-style: none; padding: 0; margin: 0; background: var(
 .cats li, .accounts li { display: flex; justify-content: space-between; padding: 8px 14px; border-bottom: 1px solid var(--line); }
 .cats li:last-child, .accounts li:last-child { border-bottom: 0; }
 code { background: var(--panel); padding: 1px 5px; border-radius: 4px; }
+ul.budgets { list-style: none; padding: 4px 0; margin: 0; background: var(--panel); border-radius: 10px; }
+.budgets li { padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.budgets li:last-child { border-bottom: 0; }
+.budget-head { display: flex; justify-content: space-between; }
+.track { position: relative; height: 8px; margin: 6px 0 4px; background: var(--line); border-radius: 4px; }
+.track .fill { height: 100%; border-radius: 4px; background: var(--in); }
+.ahead .track .fill { background: #e0af68; }
+.over .track .fill { background: var(--out); }
+.track .tick { position: absolute; top: -3px; width: 2px; height: 14px; background: var(--text); opacity: 0.7; }
+.budget-status { font-size: 13px; color: var(--muted); }
+.over .budget-status { color: var(--out); }
+.budget-editor { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0 0; }
+select, input { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; }
+.budget-editor .amount { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.budget-editor input { width: 110px; }

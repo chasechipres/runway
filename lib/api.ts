@@ -12,5 +12,5 @@ export function apiError(err: unknown, status = 500) {
 
 /** In demo mode the Plaid and database routes are off: the data is generated, and there are no keys to use. */
 export function demoRefusal() {
-  return demoMode() ? NextResponse.json({ error: "Demo mode shows sample data; there's nothing to link or sync." }, { status: 400 }) : null;
+  return demoMode() ? NextResponse.json({ error: "Demo mode shows sample data, so nothing can be linked, synced or saved." }, { status: 400 }) : null;
 }

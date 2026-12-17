@@ -1,5 +1,6 @@
 import type { AccountRow, ItemRow } from "./db.ts";
 import type { Txn } from "./types.ts";
+import type { Budget } from "./budgets.ts";
 
 /**
  * Demo mode: a made-up person's year of money, generated on the fly, so Runway can be tried and screenshotted
@@ -10,7 +11,15 @@ export function demoMode(): boolean {
   return process.env.RUNWAY_DEMO === "1";
 }
 
-export type DemoData = { items: ItemRow[]; accounts: AccountRow[]; transactions: Txn[] };
+export type DemoData = { items: ItemRow[]; accounts: AccountRow[]; transactions: Txn[]; budgets: Budget[] };
+
+/** The demo person's monthly budgets. */
+const DEMO_BUDGETS: Budget[] = [
+  { category: "FOOD_AND_DRINK", monthly: 600 },
+  { category: "TRANSPORTATION", monthly: 220 },
+  { category: "GENERAL_MERCHANDISE", monthly: 250 },
+  { category: "MEDICAL", monthly: 25 },
+];
 
 /** Small seeded PRNG (mulberry32) so the same day always shows the same demo data. */
 function rng(seed: number) {
@@ -168,5 +177,6 @@ export function demoData(now: Date = new Date()): DemoData {
       account(BROKERAGE, "Brokerage", "0003", "investment", "brokerage", 42816.9, null),
     ],
     transactions: txns,
+    budgets: DEMO_BUDGETS.map((b) => ({ ...b })),
   };
 }

@@ -1,6 +1,9 @@
 import Actions from "@/components/Actions.tsx";
 import { categoryLabel, monthlyCashFlow } from "@/lib/cashflow.ts";
 import { loadOverview, type Overview } from "@/lib/overview.ts";
+import { budgetProgress, suggestBudgets } from "@/lib/budgets.ts";
+import Budgets from "@/components/Budgets.tsx";
+import BudgetEditor, { type BudgetOption } from "@/components/BudgetEditor.tsx";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +41,17 @@ export default async function CashFlowPage() {
   const months = monthlyCashFlow(overview.transactions).slice(0, 12);
   const peak = Math.max(1, ...months.flatMap((m) => [m.inflow, m.outflow + m.invested]));
   const sandbox = source === "sandbox";
+  const now = new Date();
+  const progress = budgetProgress(overview.budgets, overview.transactions, now);
+  const suggested = new Map(suggestBudgets(overview.transactions, now).map((b) => [b.category, b.monthly]));
+  const current = new Map(overview.budgets.map((b) => [b.category, b.monthly]));
+  const budgetOptions: BudgetOption[] = [...new Set([...suggested.keys(), ...current.keys()])].map((category) => ({
+    category,
+    label: categoryLabel(category),
+    current: current.get(category) ?? null,
+    suggested: suggested.get(category) ?? null,
+  }));
+  const thisMonth = now.toLocaleDateString("en-US", { month: "long" });
 
   return (
     <main>
@@ -79,6 +93,13 @@ export default async function CashFlowPage() {
               ))}
             </tbody>
           </table>
+          <h2>Budgets for {thisMonth}</h2>
+          {progress.length > 0 ? (
+            <Budgets progress={progress} />
+          ) : (
+            <p className="empty">No budgets yet. Pick a category below; the suggested amount is your average of the last three months.</p>
+          )}
+          {source !== "demo" && <BudgetEditor options={budgetOptions} />}
           <h2>Where {monthLabel(months[0].month)} went</h2>
           <ul className="cats">
             {months[0].byCategory.slice(0, 8).map((c) => (
