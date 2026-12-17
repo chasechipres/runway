@@ -78,3 +78,20 @@ test("demo budgets show a mix of on track, ahead and over", async () => {
   const statuses = new Set(budgetProgress(d.budgets, d.transactions, NOW).map((b) => b.status));
   assert.deepEqual([...statuses].sort(), ["ahead", "over", "under"]);
 });
+
+test("a copy on a hosting platform refuses to run without demo mode", async () => {
+  const { hostedWithoutDemo } = await import("../lib/demo.ts");
+  assert.equal(hostedWithoutDemo({ VERCEL: "1" } as unknown as NodeJS.ProcessEnv), true);
+  assert.equal(hostedWithoutDemo({ RENDER: "true" } as unknown as NodeJS.ProcessEnv), true);
+  assert.equal(hostedWithoutDemo({ VERCEL: "1", RUNWAY_DEMO: "1" } as unknown as NodeJS.ProcessEnv), false);
+  assert.equal(hostedWithoutDemo({} as unknown as NodeJS.ProcessEnv), false, "your own computer");
+
+  const saved = { ...process.env };
+  try {
+    process.env.VERCEL = "1";
+    delete process.env.RUNWAY_DEMO;
+    await assert.rejects(loadOverview("2026-01-01", NOW), /only runs in demo mode/);
+  } finally {
+    process.env = saved;
+  }
+});

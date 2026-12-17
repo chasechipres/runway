@@ -11,6 +11,20 @@ export function demoMode(): boolean {
   return process.env.RUNWAY_DEMO === "1";
 }
 
+/** Set by hosting platforms. A hosted copy is on the public internet, so it may only ever run in demo mode. */
+const HOSTING_ENV = ["VERCEL", "NETLIFY", "RENDER", "FLY_APP_NAME", "RAILWAY_ENVIRONMENT", "K_SERVICE"];
+
+/**
+ * True when Runway is running on a hosting platform without demo mode. Real accounts must never be served from a
+ * public host, so the page and every API route refuse to work in that case.
+ */
+export function hostedWithoutDemo(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.RUNWAY_DEMO !== "1" && HOSTING_ENV.some((k) => !!env[k]);
+}
+
+export const HOSTED_WITHOUT_DEMO =
+  "This copy of Runway is running on a public host, so it only runs in demo mode with sample data. Set RUNWAY_DEMO=1 in the host's environment variables.";
+
 export type DemoData = { items: ItemRow[]; accounts: AccountRow[]; transactions: Txn[]; budgets: Budget[] };
 
 /** The demo person's monthly budgets. */
