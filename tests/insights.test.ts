@@ -58,7 +58,7 @@ test("quick takes need no AI and flag the demo's over and ahead budgets", () => 
 
 test("claude runs with no tools and without this app's secrets", () => {
   assert.deepEqual(CLAUDE_ARGS.slice(0, 3), ["-p", "--tools", ""]);
-  const env = claudeEnv({ PATH: "/bin", HOME: "/h", PLAID_SECRET: "s", PLAID_CLIENT_ID: "c", FINANCE_DB_KEY: "k", FINANCE_DB_PATH: "p" } as NodeJS.ProcessEnv);
+  const env = claudeEnv({ PATH: "/bin", HOME: "/h", PLAID_SECRET: "s", PLAID_CLIENT_ID: "c", FINANCE_DB_KEY: "k", FINANCE_DB_PATH: "p" } as unknown as NodeJS.ProcessEnv);
   assert.deepEqual(Object.keys(env).sort(), ["HOME", "PATH"]);
 });
 
