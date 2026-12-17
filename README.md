@@ -147,7 +147,8 @@ lib/cashflow.ts     in / spent / invested / net per month, transfer detection
 lib/demo.ts         demo mode's generated sample year (RUNWAY_DEMO=1)
 lib/overview.ts     loads the page's data from the demo generator or the database
 tests/              node:test unit tests
-docs/screenshots/   README images, taken in demo mode by the screenshots workflow
+docs/screenshots/   README images, taken in demo mode by the screenshots workflow (a run by hand with
+                    "commit" ticked commits them to the branch)
 .githooks/          commit-msg (no Claude attribution) and pre-commit (secrets, README rule)
 .claude/            Claude Code settings and the README hook for pull requests
 ```

@@ -1,9 +1,15 @@
 name: screenshots
 
 # Takes the README screenshots in demo mode (made-up data, no keys) on GitHub's machines and uploads them as a
-# workflow artifact. Nothing is committed by this workflow; copy the images into docs/screenshots/ to update them.
+# workflow artifact. Runs on pull requests that change how the app looks, and by hand (Actions > screenshots >
+# Run workflow); a run by hand with "commit" ticked also commits the new pictures in docs/screenshots/ to that branch.
 on:
   workflow_dispatch:
+    inputs:
+      commit:
+        description: Commit the new pictures to docs/screenshots/ on this branch
+        type: boolean
+        default: false
   pull_request:
     paths:
       - "app/**"
@@ -40,3 +46,23 @@ jobs:
           name: screenshots
           path: docs/screenshots/
           retention-days: 14
+
+  commit:
+    needs: screenshots
+    if: github.event_name == 'workflow_dispatch' && inputs.commit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: screenshots
+          path: docs/screenshots
+      - name: Commit the pictures
+        run: |
+          git add docs/screenshots
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Update README screenshots"
+          git push
