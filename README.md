@@ -5,6 +5,8 @@ A private, local-first money overview for one person. It links your bank, card a
 money came from and went each month, and asks Claude (through the `claude` CLI on your machine) for plain-language
 insights from your monthly totals.
 
+![Runway's overview in demo mode: four summary cards and a year of cash flow](docs/screenshots/hero.png)
+
 Status: **first version, Plaid Sandbox (test data) only.** Cash flow, budgets and Claude insights work; recurring
 bills, net worth history and holdings are on the roadmap below.
 
@@ -27,6 +29,8 @@ bills, net worth history and holdings are on the roadmap below.
   [How Claude gives insights](#how-claude-gives-insights).
 - **Where the month went:** this month's top spending categories.
 - **Accounts:** balances grouped into cash, investments, and credit and loans, and when each login last synced.
+
+<img src="docs/screenshots/budgets.png" alt="Budgets with this month's pace, insights and top categories, in demo mode" width="640">
 
 ## Try it with sample data
 
@@ -147,7 +151,8 @@ lib/cashflow.ts     in / spent / invested / net per month, transfer detection
 lib/demo.ts         demo mode's generated sample year (RUNWAY_DEMO=1)
 lib/overview.ts     loads the page's data from the demo generator or the database
 tests/              node:test unit tests
-docs/screenshots/   README images, taken in demo mode by the screenshots workflow
+docs/screenshots/   README images, taken in demo mode by the screenshots workflow (a run by hand with
+                    "commit" ticked commits them to the branch)
 .githooks/          commit-msg (no Claude attribution) and pre-commit (secrets, README rule)
 .claude/            Claude Code settings and the README hook for pull requests
 ```
