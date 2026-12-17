@@ -28,7 +28,7 @@ export const OPTIONAL_PRODUCTS = [Plaid.Products.Investments];
 export async function createLinkToken(): Promise<string> {
   const res = await plaid().link.createToken({
     user: { client_user_id: "local-user" },
-    client_name: "Finance Coach",
+    client_name: "Runway",
     products: LINK_PRODUCTS,
     optional_products: OPTIONAL_PRODUCTS,
     country_codes: [Plaid.CountryCode.Us],
