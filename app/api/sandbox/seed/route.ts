@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { Plaid } from "plaid";
 import { plaid, plaidEnv, syncAll } from "@/lib/plaid.ts";
 import { appDb, passphrase, saveItem } from "@/lib/db.ts";
-import { apiError } from "@/lib/api.ts";
+import { apiError, demoRefusal } from "@/lib/api.ts";
 
 export const runtime = "nodejs";
 
@@ -11,6 +11,8 @@ export const runtime = "nodejs";
  * whose transactions look like a real person's (paychecks, rent, subscriptions).
  */
 export async function POST() {
+  const demo = demoRefusal();
+  if (demo) return demo;
   if (plaidEnv() !== "sandbox") return NextResponse.json({ error: "Only available with PLAID_ENV=sandbox" }, { status: 400 });
   try {
     const created = await plaid().sandbox.createPublicToken({

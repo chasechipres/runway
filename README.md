@@ -1,20 +1,54 @@
 # Runway
 
 A private, local-first money overview for one person. It links your bank, card and brokerage accounts through
-[Plaid](https://plaid.com), keeps everything in an encrypted database on your own computer, and shows where your
-money came from and went each month. Claude insights come later, run through the `claude` CLI on your machine.
+[Plaid](https://plaid.com), keeps everything in an encrypted database on your own computer, shows where your
+money came from and went each month, and asks Claude (through the `claude` CLI on your machine) for plain-language
+insights from your monthly totals.
 
-Status: **first version, Plaid Sandbox (test data) only.** The Cash flow screen works; budgets, recurring bills,
-net worth, holdings and Claude insights are on the roadmap below.
+Status: **first version, Plaid Sandbox (test data) only.** Cash flow, budgets and Claude insights work; recurring
+bills, net worth history and holdings are on the roadmap below.
 
 ## What it does today
 
 - **Link accounts** with Plaid Link (or load Plaid's test bank in Sandbox with one click).
 - **Sync transactions** with Plaid's `/transactions/sync`, up to 24 months back, kept up to date with a cursor.
-- **Cash flow:** money in, spent, invested and net for the last 12 months, with the latest month's top
-  spending categories. Moves between your own accounts and credit card payments don't count as spending;
-  money sent to a brokerage counts as invested, not spent; refunds come off spending.
-- **Accounts:** each account's balance and when it last synced.
+- **Overview at a glance:** four cards up top: this month so far, the share of income you kept (saved or
+  invested) over the last 12 full months, net worth (cash and investments minus what's owed on cards and
+  loans), and your **runway**: how many months your cash would cover your average spending.
+- **Cash flow:** a chart of money in against money spent and invested for the last 13 months, with a
+  month-by-month table under it. Moves between your own accounts and credit card payments don't count as
+  spending; money sent to a brokerage counts as invested, not spent; refunds come off spending.
+- **Budgets:** a monthly limit per spending category, with this month's spending against it and a tick showing
+  where an even pace would be by today, so you see "ahead of pace" before you see "over". The form suggests a
+  starting amount from your average of the last three full months. Fixed bills paid early in the month (rent, a
+  gym) will read as ahead of pace, so budgets work best for everyday categories.
+- **Insights:** quick takes worked out on your computer (a budget over or ahead of pace, a category above its
+  usual, how much you kept, how many months your cash covers), and on request, 3 to 5 insights from Claude. See
+  [How Claude gives insights](#how-claude-gives-insights).
+- **Where the month went:** this month's top spending categories.
+- **Accounts:** balances grouped into cash, investments, and credit and loans, and when each login last synced.
+
+## Try it with sample data
+
+```bash
+npm install
+npm run demo           # http://127.0.0.1:3000
+```
+
+Demo mode (`RUNWAY_DEMO=1`) shows a made-up year of money: paychecks, rent, everyday card spending, a trip, a
+return, monthly savings and brokerage deposits. It needs no Plaid keys, no `FINANCE_DB_KEY` and no database, and
+it never calls Plaid: the data is generated in `lib/demo.ts`, the same for a given day, and every name and number
+in it is invented. Linking and syncing are switched off while it's on.
+
+## Deploy the demo
+
+The demo can be hosted as a public, read-only showcase, since it holds no real data and needs no keys. On
+[Vercel](https://vercel.com): import the repository, add the environment variable `RUNWAY_DEMO=1`, and deploy.
+Nothing else is needed: no Plaid keys, no database, no `FINANCE_DB_KEY`.
+
+A hosted copy only ever runs in demo mode. When Runway sees a hosting platform's environment (Vercel, Netlify,
+Render, Fly.io, Railway or Cloud Run) without `RUNWAY_DEMO=1`, the page shows an error and every API route
+refuses, so a misconfigured deploy can't serve or link real accounts. Your real copy stays on your own computer.
 
 ## Setup
 
@@ -43,6 +77,27 @@ npm run dev            # http://127.0.0.1:3000
 In Sandbox, press **Load Plaid test bank** to fill the app with Plaid's test transactions, or **Link an
 account** and sign in to any test bank with `user_good` / `pass_good`.
 
+## How Claude gives insights
+
+Press **Ask Claude for insights** and Runway:
+
+1. **Summarizes** your data into totals only (`lib/insights.ts`): the last 12 months' money in, spent, invested
+   and net; this month so far; your top categories' three-month averages; each budget's spent amount and status;
+   and your cash, invested and owed balances. No merchant names, account names or numbers, transaction ids or
+   tokens go in, and a test checks that.
+2. **Asks Claude** through the `claude` CLI already signed in on your computer (`lib/claude.ts`), in print mode
+   with every tool turned off (`claude -p --tools ""`), no MCP servers and no saved session, run from the temp
+   folder with Runway's Plaid and database secrets removed from its environment. The prompt asks for 3 to 5
+   specific, plain-language insights with the numbers behind them and one thing to consider for each. Investing
+   notes must be general education (what an emergency fund is, how index funds spread risk), never a pick or
+   personal advice.
+3. **Checks and saves** the reply: it must be a JSON list of insights; anything malformed is dropped. The latest
+   set is kept in the encrypted database and shown until you refresh it.
+
+You need [Claude Code](https://claude.com/claude-code) installed and signed in for this. Without it (and in demo
+mode) the panel shows the quick takes, which are computed locally with no AI. Set `RUNWAY_CLAUDE_BIN` if
+`claude` isn't on your `PATH`.
+
 ## Security
 
 - The server listens on `127.0.0.1` only, never on your network.
@@ -51,8 +106,9 @@ account** and sign in to any test bank with `user_good` / `pass_good`.
 - Nothing is sent anywhere except Plaid's own API. No analytics, no third-party scripts.
 - `.env*`, `data/` and database files are git-ignored, and the pre-commit hook refuses to commit them or
   anything that looks like a Plaid token or private key.
-- When Claude insights land, `claude -p` will get only summarized figures (totals by month and category),
-  never access tokens, account numbers or raw transactions.
+- Claude insights send only summarized figures (totals by month and category, budget status, balance totals) to
+  `claude -p`, never access tokens, account names or numbers, merchants or raw transactions. Claude runs with no
+  tools, so it can't read files or run anything.
 
 ## Moving to real accounts
 
@@ -69,24 +125,29 @@ Robinhood holdings. Check once you're on Trial.
 
 ## Roadmap
 
-1. Budgets per category, with this month's pace.
-2. Recurring bills and subscriptions (Plaid's recurring transactions).
-3. Net worth over time from the daily balance snapshots already being saved.
-4. Investment holdings (Plaid Investments).
-5. Weekly Claude check-in through `claude -p`: plain-language insights and general investing education,
-   not personal advice.
-6. Local HTTPS for OAuth banks in Production.
+1. Recurring bills and subscriptions (Plaid's recurring transactions).
+2. Net worth over time from the daily balance snapshots already being saved.
+3. Investment holdings (Plaid Investments).
+4. A weekly scheduled insights run, so fresh insights are waiting when you open Runway.
+5. Local HTTPS for OAuth banks in Production.
 
 ## Project layout
 
 ```
-app/                Next.js pages and API routes (link token, exchange, sync, sandbox seed)
-components/         client components (Link button, Sync)
+app/                Next.js pages and API routes (link token, exchange, sync, sandbox seed, budgets, insights)
+components/         Link and Sync buttons, cash flow chart, budgets, insights
 lib/plaid.ts        Plaid client, Link token, transactions sync
-lib/db.ts           encrypted SQLite: items, accounts, transactions, balance snapshots
+lib/db.ts           encrypted SQLite: items, accounts, transactions, budgets, balance snapshots
+lib/budgets.ts      budget progress and pace, suggested amounts, form checks
+lib/summary.ts      averages, savings rate, net worth, runway, chart axis
+lib/insights.ts     summarized figures, the Claude prompt, reading the reply, local quick takes
+lib/claude.ts       runs `claude -p` with no tools and without Runway's secrets
 lib/crypto.ts       AES-256-GCM sealing for access tokens
 lib/cashflow.ts     in / spent / invested / net per month, transfer detection
+lib/demo.ts         demo mode's generated sample year (RUNWAY_DEMO=1)
+lib/overview.ts     loads the page's data from the demo generator or the database
 tests/              node:test unit tests
+docs/screenshots/   README images, taken in demo mode by the screenshots workflow
 .githooks/          commit-msg (no Claude attribution) and pre-commit (secrets, README rule)
 .claude/            Claude Code settings and the README hook for pull requests
 ```
@@ -96,9 +157,11 @@ tests/              node:test unit tests
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server on 127.0.0.1:3000 |
+| `npm run demo` | Dev server with made-up sample data, no keys needed |
 | `npm run build` / `npm start` | Production build and server (127.0.0.1) |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Unit tests (`node --test`) |
+| `npm run screenshots` | Screenshots of a running demo server into `docs/screenshots/` (Playwright) |
 
 ## Workflow
 

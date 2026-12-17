@@ -4,6 +4,8 @@ import { dirname, resolve } from "node:path";
 import { randomBytes } from "node:crypto";
 import { decrypt, deriveKey, encrypt } from "./crypto.ts";
 import type { Txn } from "./types.ts";
+import type { Budget } from "./budgets.ts";
+import type { Insight } from "./insights.ts";
 
 export type DB = Database.Database;
 
@@ -44,6 +46,10 @@ CREATE TABLE IF NOT EXISTS transactions (
   pending INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS transactions_date ON transactions(date);
+CREATE TABLE IF NOT EXISTS budgets (
+  category TEXT PRIMARY KEY,
+  monthly REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS balance_snapshots (
   date TEXT NOT NULL,
   account_id TEXT NOT NULL,
@@ -164,6 +170,37 @@ export function listTransactions(db: DB, sinceDate: string): Txn[] {
     )
     .all(sinceDate) as (Omit<Txn, "pending"> & { pending: number })[];
   return rows.map((r) => ({ ...r, pending: r.pending === 1 }));
+}
+
+export function listBudgets(db: DB): Budget[] {
+  return db.prepare("SELECT category, monthly FROM budgets ORDER BY category").all() as Budget[];
+}
+
+/** Sets one category's monthly budget, or removes it when `monthly` is null or 0. */
+export function setBudget(db: DB, category: string, monthly: number | null) {
+  if (!monthly) db.prepare("DELETE FROM budgets WHERE category = ?").run(category);
+  else
+    db.prepare("INSERT INTO budgets (category, monthly) VALUES (?, ?) ON CONFLICT(category) DO UPDATE SET monthly = excluded.monthly").run(
+      category,
+      monthly,
+    );
+}
+
+export type SavedInsights = { generatedAt: string; items: Insight[] };
+
+/** The latest insights from Claude, kept in the encrypted database so they show again after a restart. */
+export function saveInsights(db: DB, saved: SavedInsights) {
+  db.prepare("INSERT INTO meta (key, value) VALUES ('insights', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(JSON.stringify(saved));
+}
+
+export function loadInsights(db: DB): SavedInsights | null {
+  const row = db.prepare("SELECT value FROM meta WHERE key = 'insights'").get() as { value: string } | undefined;
+  if (!row) return null;
+  try {
+    return JSON.parse(row.value) as SavedInsights;
+  } catch {
+    return null;
+  }
 }
 
 let shared: DB | null = null;

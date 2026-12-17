@@ -4,10 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePlaidLink } from "react-plaid-link";
 
-type Props = { sandbox: boolean; hasItems: boolean };
+type Props = { sandbox: boolean; demo?: boolean; hasItems: boolean };
 
-/** Link an account with Plaid Link, sync, and (in Sandbox) load Plaid's test bank in one click. */
-export default function Actions({ sandbox, hasItems }: Props) {
+/**
+ * Link an account with Plaid Link, sync, and (in Sandbox) load Plaid's test bank in one click. In demo mode there's
+ * nothing to link, so it only says where the data comes from.
+ */
+export default function Actions({ sandbox, demo = false, hasItems }: Props) {
   const router = useRouter();
   const [token, setToken] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -60,6 +63,16 @@ export default function Actions({ sandbox, hasItems }: Props) {
     } finally {
       setBusy(null);
     }
+  }
+
+  if (demo) {
+    return (
+      <div className="actions">
+        <span className="message">
+          You&apos;re looking at a made-up year of money. Run without <code>RUNWAY_DEMO</code> to link your own accounts.
+        </span>
+      </div>
+    );
   }
 
   return (
