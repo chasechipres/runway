@@ -9,7 +9,7 @@ import { decrypt, deriveKey, encrypt } from "../lib/crypto.ts";
 const KEY = "correct horse battery staple";
 
 function tempDb() {
-  const dir = mkdtempSync(join(tmpdir(), "finance-coach-"));
+  const dir = mkdtempSync(join(tmpdir(), "runway-"));
   return { dir, path: join(dir, "finance.db") };
 }
 

@@ -1,4 +1,4 @@
-# finance-coach
+# Runway
 
 A private, local-first money overview for one person. It links your bank, card and brokerage accounts through
 [Plaid](https://plaid.com), keeps everything in an encrypted database on your own computer, and shows where your

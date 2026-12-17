@@ -16,7 +16,7 @@ project=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 case "$input" in
   *"--repo "*|*" -R "*)
     case "$input" in
-      *"/finance-coach"*) ;;
+      *"/runway"*|*"/finance-coach"*) ;;
       *) exit 0 ;;
     esac ;;
 esac

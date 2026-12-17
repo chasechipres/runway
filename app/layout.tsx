@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import "./globals.css";
 
-export const metadata = { title: "Finance Coach", description: "Your money, on your own computer" };
+export const metadata = { title: "Runway", description: "Your money, on your own computer" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

@@ -26,7 +26,7 @@ export default function CashFlowPage() {
   } catch (err) {
     return (
       <main>
-        <h1>Finance Coach</h1>
+        <h1>Runway</h1>
         <p className="error">{err instanceof Error ? err.message : String(err)}</p>
         <p>See the README: copy <code>.env.example</code> to <code>.env.local</code>, fill it in, and restart.</p>
       </main>
