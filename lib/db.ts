@@ -5,6 +5,7 @@ import { randomBytes } from "node:crypto";
 import { decrypt, deriveKey, encrypt } from "./crypto.ts";
 import type { Txn } from "./types.ts";
 import type { Budget } from "./budgets.ts";
+import type { Insight } from "./insights.ts";
 
 export type DB = Database.Database;
 
@@ -183,6 +184,23 @@ export function setBudget(db: DB, category: string, monthly: number | null) {
       category,
       monthly,
     );
+}
+
+export type SavedInsights = { generatedAt: string; items: Insight[] };
+
+/** The latest insights from Claude, kept in the encrypted database so they show again after a restart. */
+export function saveInsights(db: DB, saved: SavedInsights) {
+  db.prepare("INSERT INTO meta (key, value) VALUES ('insights', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(JSON.stringify(saved));
+}
+
+export function loadInsights(db: DB): SavedInsights | null {
+  const row = db.prepare("SELECT value FROM meta WHERE key = 'insights'").get() as { value: string } | undefined;
+  if (!row) return null;
+  try {
+    return JSON.parse(row.value) as SavedInsights;
+  } catch {
+    return null;
+  }
 }
 
 let shared: DB | null = null;

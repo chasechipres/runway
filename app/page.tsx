@@ -8,6 +8,8 @@ import CashFlowChart from "@/components/CashFlowChart.tsx";
 import { balances, flowSummary, runwayMonths } from "@/lib/summary.ts";
 import { monthKey } from "@/lib/budgets.ts";
 import type { AccountRow } from "@/lib/db.ts";
+import { insightFigures, quickTakes } from "@/lib/insights.ts";
+import Insights from "@/components/Insights.tsx";
 
 export const dynamic = "force-dynamic";
 
@@ -86,6 +88,7 @@ export default async function OverviewPage() {
   const runway = runwayMonths(totals.cash, flow.avgSpent);
   const latest = months[0];
   const catPeak = Math.max(1, ...(latest?.byCategory.map((c) => c.amount) ?? []));
+  const quick = quickTakes(insightFigures(overview, now));
 
   return (
     <main>
@@ -170,6 +173,11 @@ export default async function OverviewPage() {
                 </tbody>
               </table>
             </details>
+          </section>
+
+          <section className="panel">
+            <h2>Insights</h2>
+            <Insights quick={quick} saved={overview.insights} canAsk={source !== "demo"} />
           </section>
 
           <div className="grid2">
