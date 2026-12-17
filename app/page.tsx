@@ -1,7 +1,6 @@
 import Actions from "@/components/Actions.tsx";
-import { appDb, listAccounts, listItems, listTransactions } from "@/lib/db.ts";
 import { categoryLabel, monthlyCashFlow } from "@/lib/cashflow.ts";
-import { plaidEnv } from "@/lib/plaid.ts";
+import { loadOverview, type Overview } from "@/lib/overview.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -19,32 +18,35 @@ function monthLabel(m: string) {
   return new Date(y, mo - 1, 1).toLocaleDateString("en-US", { month: "short", year: "numeric" });
 }
 
-export default function CashFlowPage() {
-  let db;
+export default async function CashFlowPage() {
+  let overview: Overview;
   try {
-    db = appDb();
+    overview = await loadOverview(monthsAgo(11));
   } catch (err) {
     return (
       <main>
         <h1>Runway</h1>
         <p className="error">{err instanceof Error ? err.message : String(err)}</p>
-        <p>See the README: copy <code>.env.example</code> to <code>.env.local</code>, fill it in, and restart.</p>
+        <p>
+          See the README: copy <code>.env.example</code> to <code>.env.local</code>, fill it in, and restart. Or try it
+          with sample data first: <code>npm run demo</code>.
+        </p>
       </main>
     );
   }
-  const items = listItems(db);
-  const accounts = listAccounts(db);
-  const months = monthlyCashFlow(listTransactions(db, monthsAgo(11))).slice(0, 12);
+  const { items, accounts, source } = overview;
+  const months = monthlyCashFlow(overview.transactions).slice(0, 12);
   const peak = Math.max(1, ...months.flatMap((m) => [m.inflow, m.outflow + m.invested]));
-  const sandbox = plaidEnv() === "sandbox";
+  const sandbox = source === "sandbox";
 
   return (
     <main>
       <header>
         <h1>Cash flow</h1>
         {sandbox && <span className="badge">Sandbox: Plaid test data</span>}
+        {source === "demo" && <span className="badge">Demo: sample data, no bank linked</span>}
       </header>
-      <Actions sandbox={sandbox} hasItems={items.length > 0} />
+      <Actions sandbox={sandbox} demo={source === "demo"} hasItems={items.length > 0} />
 
       {months.length === 0 ? (
         <p className="empty">No transactions yet. Link an account{sandbox ? " or load Plaid's test bank" : ""} to start.</p>

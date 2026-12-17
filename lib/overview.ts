@@ -1,0 +1,23 @@
+import type { AccountRow, ItemRow } from "./db.ts";
+import type { Txn } from "./types.ts";
+import { demoData, demoMode } from "./demo.ts";
+
+export type Source = "demo" | "sandbox" | "production";
+
+/** Everything the overview page shows. */
+export type Overview = { source: Source; items: ItemRow[]; accounts: AccountRow[]; transactions: Txn[] };
+
+/**
+ * Loads the overview from the demo generator or from the encrypted database. Demo mode never imports the
+ * database or the Plaid client, so it runs with no keys, no native SQLite build and no network.
+ */
+export async function loadOverview(sinceDate: string, now: Date = new Date()): Promise<Overview> {
+  if (demoMode()) {
+    const d = demoData(now);
+    return { source: "demo", items: d.items, accounts: d.accounts, transactions: d.transactions.filter((t) => t.date >= sinceDate) };
+  }
+  const { appDb, listAccounts, listItems, listTransactions } = await import("./db.ts");
+  const { plaidEnv } = await import("./plaid.ts");
+  const db = appDb();
+  return { source: plaidEnv(), items: listItems(db), accounts: listAccounts(db), transactions: listTransactions(db, sinceDate) };
+}

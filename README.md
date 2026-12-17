@@ -16,6 +16,18 @@ net worth, holdings and Claude insights are on the roadmap below.
   money sent to a brokerage counts as invested, not spent; refunds come off spending.
 - **Accounts:** each account's balance and when it last synced.
 
+## Try it with sample data
+
+```bash
+npm install
+npm run demo           # http://127.0.0.1:3000
+```
+
+Demo mode (`RUNWAY_DEMO=1`) shows a made-up year of money: paychecks, rent, everyday card spending, a trip, a
+return, monthly savings and brokerage deposits. It needs no Plaid keys, no `FINANCE_DB_KEY` and no database, and
+it never calls Plaid: the data is generated in `lib/demo.ts`, the same for a given day, and every name and number
+in it is invented. Linking and syncing are switched off while it's on.
+
 ## Setup
 
 You need Node 22.18 or newer.
@@ -86,6 +98,8 @@ lib/plaid.ts        Plaid client, Link token, transactions sync
 lib/db.ts           encrypted SQLite: items, accounts, transactions, balance snapshots
 lib/crypto.ts       AES-256-GCM sealing for access tokens
 lib/cashflow.ts     in / spent / invested / net per month, transfer detection
+lib/demo.ts         demo mode's generated sample year (RUNWAY_DEMO=1)
+lib/overview.ts     loads the page's data from the demo generator or the database
 tests/              node:test unit tests
 .githooks/          commit-msg (no Claude attribution) and pre-commit (secrets, README rule)
 .claude/            Claude Code settings and the README hook for pull requests
@@ -96,6 +110,7 @@ tests/              node:test unit tests
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server on 127.0.0.1:3000 |
+| `npm run demo` | Dev server with made-up sample data, no keys needed |
 | `npm run build` / `npm start` | Production build and server (127.0.0.1) |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Unit tests (`node --test`) |
