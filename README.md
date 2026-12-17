@@ -40,6 +40,16 @@ return, monthly savings and brokerage deposits. It needs no Plaid keys, no `FINA
 it never calls Plaid: the data is generated in `lib/demo.ts`, the same for a given day, and every name and number
 in it is invented. Linking and syncing are switched off while it's on.
 
+## Deploy the demo
+
+The demo can be hosted as a public, read-only showcase, since it holds no real data and needs no keys. On
+[Vercel](https://vercel.com): import the repository, add the environment variable `RUNWAY_DEMO=1`, and deploy.
+Nothing else is needed: no Plaid keys, no database, no `FINANCE_DB_KEY`.
+
+A hosted copy only ever runs in demo mode. When Runway sees a hosting platform's environment (Vercel, Netlify,
+Render, Fly.io, Railway or Cloud Run) without `RUNWAY_DEMO=1`, the page shows an error and every API route
+refuses, so a misconfigured deploy can't serve or link real accounts. Your real copy stays on your own computer.
+
 ## Setup
 
 You need Node 22.18 or newer.

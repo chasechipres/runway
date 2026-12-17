@@ -1,6 +1,7 @@
 import Actions from "@/components/Actions.tsx";
 import { categoryLabel, monthlyCashFlow } from "@/lib/cashflow.ts";
 import { loadOverview, type Overview } from "@/lib/overview.ts";
+import { hostedWithoutDemo } from "@/lib/demo.ts";
 import { budgetProgress, suggestBudgets } from "@/lib/budgets.ts";
 import Budgets from "@/components/Budgets.tsx";
 import BudgetEditor, { type BudgetOption } from "@/components/BudgetEditor.tsx";
@@ -61,10 +62,12 @@ export default async function OverviewPage() {
           </div>
         </header>
         <p className="error">{err instanceof Error ? err.message : String(err)}</p>
-        <p>
-          See the README: copy <code>.env.example</code> to <code>.env.local</code>, fill it in, and restart. Or try it
-          with sample data first: <code>npm run demo</code>.
-        </p>
+        {!hostedWithoutDemo() && (
+          <p>
+            See the README: copy <code>.env.example</code> to <code>.env.local</code>, fill it in, and restart. Or try it
+            with sample data first: <code>npm run demo</code>.
+          </p>
+        )}
       </main>
     );
   }
