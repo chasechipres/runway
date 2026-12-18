@@ -1,5 +1,9 @@
 # Runway
 
+[![tests](https://github.com/chasechipres/runway/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/chasechipres/runway/actions/workflows/ci.yml)
+
+**[Live demo](https://chasechipres.github.io/runway/)**: a made-up year of money, no bank or sign-in needed.
+
 A private, local-first money overview for one person. It links your bank, card and brokerage accounts through
 [Plaid](https://plaid.com), keeps everything in an encrypted database on your own computer, shows where your
 money came from and went each month, and asks Claude (through the `claude` CLI on your machine) for plain-language
