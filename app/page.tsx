@@ -11,8 +11,8 @@ import { monthKey } from "@/lib/budgets.ts";
 import type { AccountRow } from "@/lib/db.ts";
 import { insightFigures, quickTakes } from "@/lib/insights.ts";
 import Insights from "@/components/Insights.tsx";
+import { connection } from "next/server";
 
-export const dynamic = "force-dynamic";
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
@@ -50,6 +50,8 @@ function Logo() {
 }
 
 export default async function OverviewPage() {
+  // Render on every request, except in the static demo build, which renders once at build time.
+  if (process.env.RUNWAY_STATIC !== "1") await connection();
   let overview: Overview;
   try {
     overview = await loadOverview(monthsAgo(12));

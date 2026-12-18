@@ -10,6 +10,7 @@
     "demo": "RUNWAY_DEMO=1 next dev -H 127.0.0.1",
     "build": "next build",
     "start": "next start -H 127.0.0.1",
+    "build:demo": "RUNWAY_DEMO=1 RUNWAY_STATIC=1 next build",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"tests/*.test.ts\"",
     "screenshots": "node scripts/screenshots.mjs"
