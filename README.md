@@ -5,7 +5,10 @@ A private, local-first money overview for one person. It links your bank, card a
 money came from and went each month, and asks Claude (through the `claude` CLI on your machine) for plain-language
 insights from your monthly totals.
 
-![Runway's overview in demo mode: four summary cards and a year of cash flow](docs/screenshots/hero.png)
+<p>
+  <img src="docs/screenshots/hero.png" alt="Runway's overview in demo mode on a laptop: four summary cards and a year of cash flow" width="74%">
+  <img src="docs/screenshots/mobile.png" alt="The same overview on a phone" width="24%">
+</p>
 
 Status: **first version, Plaid Sandbox (test data) only.** Cash flow, budgets and Claude insights work; recurring
 bills, net worth history and holdings are on the roadmap below.
