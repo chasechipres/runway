@@ -46,9 +46,17 @@ in it is invented. Linking and syncing are switched off while it's on.
 
 ## Deploy the demo
 
-The demo can be hosted as a public, read-only showcase, since it holds no real data and needs no keys. On
-[Vercel](https://vercel.com): import the repository, add the environment variable `RUNWAY_DEMO=1`, and deploy.
-Nothing else is needed: no Plaid keys, no database, no `FINANCE_DB_KEY`.
+The demo holds no real data and needs no keys, so it can be a public, read-only showcase. There are two ways
+to host it.
+
+- **GitHub Pages (static files):** `npm run build:demo` renders the demo once into plain files in `out/`, with
+  no server and no API. The [pages workflow](.github/workflows/pages.yml) builds it on pull requests, and on
+  pushes to `main`, a run by hand and once a day it also publishes it, so the demo's dates stay current. It
+  publishes only once Pages is turned on (Settings > Pages > Source: GitHub Actions); until then it builds and
+  stops there. The static build refuses to run without `RUNWAY_DEMO=1`. Set `RUNWAY_BASE_PATH` when the site
+  lives under a path; the workflow uses `/runway`, the repository's name.
+- **Vercel (a server):** import the repository, add the environment variable `RUNWAY_DEMO=1`, and deploy.
+  Nothing else is needed: no Plaid keys, no database, no `FINANCE_DB_KEY`.
 
 A hosted copy only ever runs in demo mode. When Runway sees a hosting platform's environment (Vercel, Netlify,
 Render, Fly.io, Railway or Cloud Run) without `RUNWAY_DEMO=1`, the page shows an error and every API route
@@ -164,6 +172,7 @@ docs/screenshots/   README images, taken in demo mode by the screenshots workflo
 | `npm run dev` | Dev server on 127.0.0.1:3000 |
 | `npm run demo` | Dev server with made-up sample data, no keys needed |
 | `npm run build` / `npm start` | Production build and server (127.0.0.1) |
+| `npm run build:demo` | The demo as static files in `out/`, for GitHub Pages |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Unit tests (`node --test`) |
 | `npm run screenshots` | Screenshots of a running demo server into `docs/screenshots/` (Playwright) |
